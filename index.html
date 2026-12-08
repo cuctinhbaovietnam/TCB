@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chọn ngân hàng chuyển khoản</title>
+<style>
+:root{--ink:#111;--mute:#8a8a8a;--chip:#f3f3f3;--bg:#fff;--stage:#e9ecef}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--stage);display:flex;justify-content:center;align-items:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+.phone{width:100%;max-width:420px;height:100%;max-height:820px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:480px){.phone{height:92vh;border-radius:28px;box-shadow:0 10px 40px rgba(0,0,0,.15)}}
+.top{flex:none;padding:20px 22px 12px}
+.back{width:40px;height:40px;margin:0 0 22px -8px;display:grid;place-items:center;border:0;background:none;cursor:pointer;color:var(--ink);border-radius:50%}
+.back:focus-visible,input:focus-visible,.item:focus-visible{outline:3px solid #1b6ef3;outline-offset:2px}
+h1{margin:0 0 14px;font-size:26px;font-weight:400;letter-spacing:-.01em;line-height:1.2}
+.field{display:flex;align-items:center;gap:14px}
+.field .ic{flex:none;width:52px;height:52px;border-radius:50%;background:var(--chip);display:grid;place-items:center;color:#9a9a9a}
+.field input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:26px;color:var(--ink);padding:4px 0}
+.field input::placeholder{color:#8f8f8f}
+.field .mag{flex:none;color:#c4c4c4}
+.list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 22px 28px;margin:0;list-style:none;-webkit-overflow-scrolling:touch}
+.item{display:flex;align-items:center;gap:16px;width:100%;padding:8px 0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:12px}
+.item:hover,.item:active{background:#f7f7f7}
+.item img{flex:none;width:52px;height:52px;border-radius:50%;background:#fff;object-fit:cover}
+.item span{font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.empty{display:none;padding:40px 0;text-align:center;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:#111;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;transition:.2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="top">
+    <button class="back" type="button" aria-label="Quay lại" onclick="history.length>1&&history.back()">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    </button>
+    <h1>Bạn muốn chuyển khoản tới</h1>
+    <label class="field">
+      <span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 9l9-5 9 5M5 9v8M9.5 9v8M14.5 9v8M19 9v8M3 20h18"/></svg></span>
+      <input id="q" type="search" placeholder="ngân hàng nào?" autocomplete="off" aria-label="Tìm ngân hàng">
+      <svg class="mag" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    </label>
+  </div>
+  <ul class="list" id="list"></ul>
+  <p class="empty" id="empty">Không tìm thấy ngân hàng phù hợp.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const BANKS = [{"name": "Techcombank - TCB", "file": "source/techcombank-tcb.png"}, {"name": "TCBS", "file": "source/tcbs.png"}, {"name": "MB", "file": "source/mb.png"}, {"name": "Vietcombank", "file": "source/vietcombank.png"}, {"name": "VietinBank", "file": "source/vietinbank.png"}, {"name": "BIDV", "file": "source/bidv.png"}, {"name": "ACB", "file": "source/acb.png"}, {"name": "9PAY", "file": "source/9pay.png"}, {"name": "ABBank", "file": "source/abbank.png"}, {"name": "Agribank", "file": "source/agribank.png"}, {"name": "ANZ Bank", "file": "source/anz-bank.png"}, {"name": "APPOTAPAY", "file": "source/appotapay.png"}, {"name": "BacABank - NASB", "file": "source/bacabank-nasb.png"}, {"name": "Bangkok Bank", "file": "source/bangkok-bank.png"}, {"name": "Bank of India - BOI", "file": "source/bank-of-india-boi.png"}, {"name": "BaoVietBank - BVB", "file": "source/baovietbank-bvb.png"}, {"name": "BIDC", "file": "source/bidc.png"}, {"name": "BNPPHCM", "file": "source/bnpphcm.png"}, {"name": "BNPPHN", "file": "source/bnpphn.png"}, {"name": "BOCHK", "file": "source/bochk.png"}, {"name": "BoCom", "file": "source/bocom.png"}, {"name": "BPCE IOM", "file": "source/bpce-iom.png"}, {"name": "Busan - BNK", "file": "source/busan-bnk.png"}, {"name": "BVBank", "file": "source/bvbank.png"}, {"name": "BVBank Timo", "file": "source/bvbank-timo.png"}, {"name": "BẢO KIM", "file": "source/bao-kim.png"}, {"name": "CAKE", "file": "source/cake.png"}, {"name": "Cathay United", "file": "source/cathay-united.png"}, {"name": "CCB", "file": "source/ccb.png"}, {"name": "(CHINA)ABC - HANOI", "file": "source/china-abc-hanoi.png"}, {"name": "CIMB", "file": "source/cimb.png"}, {"name": "Citibank", "file": "source/citibank.png"}, {"name": "COOPBANK", "file": "source/coopbank.png"}, {"name": "CTBC", "file": "source/ctbc.png"}, {"name": "Daegu Bank", "file": "source/daegu-bank.png"}, {"name": "DBS-HCM", "file": "source/dbs-hcm.png"}, {"name": "Deutsche Bank", "file": "source/deutsche-bank.png"}, {"name": "DVC Quốc gia", "file": "source/dvc-quoc-gia.png"}, {"name": "EPAY", "file": "source/epay.png"}, {"name": "Esun Bank", "file": "source/esun-bank.png"}, {"name": "Eximbank - EIB", "file": "source/eximbank-eib.png"}, {"name": "FINVIET", "file": "source/finviet.png"}, {"name": "First Commercial Bank", "file": "source/first-commercial-bank.png"}, {"name": "GPAY", "file": "source/gpay.png"}, {"name": "GPBank", "file": "source/gpbank.png"}, {"name": "HDBank", "file": "source/hdbank.png"}, {"name": "HONG LEONG - HLBVN", "file": "source/hong-leong-hlbvn.png"}, {"name": "HPAY", "file": "source/hpay.png"}, {"name": "HSBC Vietnam", "file": "source/hsbc-vietnam.png"}, {"name": "IBK-HCM", "file": "source/ibk-hcm.png"}, {"name": "IBK-HN", "file": "source/ibk-hn.png"}, {"name": "ICBC Hanoi", "file": "source/icbc-hanoi.png"}, {"name": "IVB", "file": "source/ivb.png"}, {"name": "J.P. Morgan", "file": "source/j-p-morgan.png"}, {"name": "KBANK", "file": "source/kbank.png"}, {"name": "KBHCM", "file": "source/kbhcm.png"}, {"name": "KBHN", "file": "source/kbhn.png"}, {"name": "KDB", "file": "source/kdb.png"}, {"name": "KEBHANAHCM", "file": "source/kebhanahcm.png"}, {"name": "KEBHANAHN", "file": "source/kebhanahn.png"}, {"name": "Kho bac Nha nuoc - KBNN", "file": "source/kho-bac-nha-nuoc-kbnn.png"}, {"name": "Kienlongbank - KLB", "file": "source/kienlongbank-klb.png"}, {"name": "Liobank", "file": "source/liobank.png"}, {"name": "LPBANK", "file": "source/lpbank.png"}, {"name": "MAFC", "file": "source/mafc.png"}, {"name": "Maybank", "file": "source/maybank.png"}, {"name": "MBV", "file": "source/mbv.png"}, {"name": "Mega ICBC", "file": "source/mega-icbc.png"}, {"name": "Mizuho", "file": "source/mizuho.png"}, {"name": "MobiFone TienDiDong", "file": "source/mobifone-tiendidong.png"}, {"name": "MoMo", "file": "source/momo.png"}, {"name": "MSB", "file": "source/msb.png"}, {"name": "MUFG Bank", "file": "source/mufg-bank.png"}, {"name": "NAB", "file": "source/nab.png"}, {"name": "NCB", "file": "source/ncb.png"}, {"name": "NonghuypBank", "file": "source/nonghuypbank.png"}, {"name": "OCB", "file": "source/ocb.png"}, {"name": "OCBC HCM", "file": "source/ocbc-hcm.png"}, {"name": "ONEPAY", "file": "source/onepay.png"}, {"name": "Payme", "file": "source/payme.png"}, {"name": "Payoo", "file": "source/payoo.png"}, {"name": "PAYX", "file": "source/payx.png"}, {"name": "PGBANK", "file": "source/pgbank.png"}, {"name": "PUBLIC BANK VIETNAM", "file": "source/public-bank-vietnam.png"}, {"name": "PVcomBank", "file": "source/pvcombank.png"}, {"name": "PVcomBank Pay", "file": "source/pvcombank-pay.png"}, {"name": "Quy TDCS", "file": "source/quy-tdcs.png"}, {"name": "SACOMBANK", "file": "source/sacombank.png"}, {"name": "SAIGONBANK", "file": "source/saigonbank.png"}, {"name": "SCB", "file": "source/scb.png"}, {"name": "SeABank", "file": "source/seabank.png"}, {"name": "SHB", "file": "source/shb.png"}, {"name": "SHINHAN BANK VIETNAM", "file": "source/shinhan-bank-vietnam.png"}, {"name": "SHOPEEPAY", "file": "source/shopeepay.png"}, {"name": "SIAM - SCB", "file": "source/siam-scb.png"}, {"name": "SinoPac", "file": "source/sinopac.png"}, {"name": "SMBC", "file": "source/smbc.png"}, {"name": "SSI", "file": "source/ssi.png"}, {"name": "Standard Chartered Vietnam", "file": "source/standard-chartered-vietnam.png"}, {"name": "SVFC", "file": "source/svfc.png"}, {"name": "Taipei Fubon", "file": "source/taipei-fubon.png"}, {"name": "TNEX by MSB", "file": "source/tnex-by-msb.png"}, {"name": "TPBank", "file": "source/tpbank.png"}, {"name": "UBANK", "file": "source/ubank.png"}, {"name": "UMEE", "file": "source/umee.png"}, {"name": "UOB", "file": "source/uob.png"}, {"name": "VBSP", "file": "source/vbsp.png"}, {"name": "VCBNeo", "file": "source/vcbneo.png"}, {"name": "VDB", "file": "source/vdb.png"}, {"name": "VIB", "file": "source/vib.png"}, {"name": "Viet Hoa NH", "file": "source/viet-hoa-nh.png"}, {"name": "VietABank", "file": "source/vietabank.png"}, {"name": "Vietbank", "file": "source/vietbank.png"}, {"name": "VIETTEL", "file": "source/viettel.png"}, {"name": "Viettel Money", "file": "source/viettel-money.png"}, {"name": "Vikki Bank", "file": "source/vikki-bank.png"}, {"name": "Vikki by HDBank", "file": "source/vikki-by-hdbank.png"}, {"name": "VNPAY", "file": "source/vnpay.png"}, {"name": "VNPT FINTECH", "file": "source/vnpt-fintech.png"}, {"name": "VPBANK", "file": "source/vpbank.png"}];
+const list=document.getElementById('list'),q=document.getElementById('q'),empty=document.getElementById('empty'),toast=document.getElementById('toast');
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+BANKS.forEach(b=>{
+  b.key=norm(b.name);
+  const li=document.createElement('li'),btn=document.createElement('button');
+  btn.className='item';btn.type='button';
+  const img=document.createElement('img');img.src=b.file;img.alt='';img.loading='lazy';img.width=52;img.height=52;
+  const t=document.createElement('span');t.textContent=b.name;
+  btn.append(img,t);btn.addEventListener('click',()=>pick(b));
+  li.appendChild(btn);list.appendChild(li);b.el=li;
+});
+q.addEventListener('input',()=>{
+  const k=norm(q.value.trim());let n=0;
+  BANKS.forEach(b=>{const s=!k||b.key.includes(k);b.el.hidden=!s;if(s)n++});
+  empty.style.display=n?'none':'block';list.scrollTop=0;
+});
+let tt;
+function pick(b){
+  toast.textContent='Đã chọn '+b.name;toast.classList.add('on');
+  clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1500);
+}
+</script>
+</body>
+</html>
