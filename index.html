@@ -1,4 +1,15 @@
 <!DOCTYPE html>
+<!-- Kích hoạt chế độ toàn màn hình (Standalone PWA) cho Android & iOS -->
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#b8f1fb" />
+<link rel="manifest" href='data:application/manifest+json,{"name":"Techcombank","short_name":"Techcombank","start_url":".","display":"standalone","orientation":"portrait","background_color":"#ffffff","theme_color":"#b8f1fb"}' />
+<style>
+  /* Tự động chừa khoảng an toàn cho thanh trạng thái & thanh điều hướng cử chỉ */
+  #app-shell {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+</style>
 <html lang="vi" class="light">
 <head>
   <meta charset="UTF-8" />
