@@ -1693,7 +1693,7 @@
     }
 
     if (!transferDraft.recipientName) {
-      transferDraft.recipientName = 'Người nhận mới';
+      transferDraft.recipientName = 'Người nhận';
     } else if (transferDraft.isNewRecipient) {
       appState.knownDirectory[acc] = transferDraft.recipientName.toUpperCase();
       saveState();
