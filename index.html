@@ -162,35 +162,13 @@
 
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="theme-color" content="#b8f1fb" />
-<link id="dynamic-manifest" rel="manifest" />
+<link rel="manifest" href="./manifest.json" />
 <script>
-  // Tự động tạo Manifest với đường dẫn icon tuyệt đối và đăng ký Service Worker
-  (function initPWA() {
-    const iconUrl = new URL('source/techcombank-tcb.png', window.location.href).href;
-    const startUrl = new URL('.', window.location.href).href;
-    const manifestData = {
-      name: 'Techcombank Mobile',
-      short_name: 'Techcombank',
-      start_url: startUrl,
-      scope: startUrl,
-      display: 'standalone',
-      orientation: 'portrait',
-      background_color: '#ffffff',
-      theme_color: '#b8f1fb',
-      icons: [
-        { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-        { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-      ]
-    };
-    const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-    document.getElementById('dynamic-manifest').href = URL.createObjectURL(blob);
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  })();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 </script>
 </head>
 <body oncontextmenu="return false;">
