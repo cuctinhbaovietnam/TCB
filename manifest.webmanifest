@@ -1,0 +1,16 @@
+{
+  "id": ".",
+  "name": "Techcombank Mobile",
+  "short_name": "Techcombank",
+  "description": "Ứng dụng web Techcombank Mobile",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone"],
+  "orientation": "portrait",
+  "icons": [
+    { "src": "source/techcombank-tcb.png", "sizes": "any", "type": "image/png", "purpose": "any" }
+  ],
+  "background_color": "#ffffff",
+  "theme_color": "#b8f1fb"
+}
